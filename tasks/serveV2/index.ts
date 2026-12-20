@@ -2,6 +2,7 @@ import * as tl from "azure-pipelines-task-lib/task";
 import * as path from 'path'
 import * as fs from 'fs'
 import { IExecOptions } from 'azure-pipelines-task-lib/toolrunner';
+import { formatBakeVariables } from './bake-vars'
 tl.setResourcePath(path.join(__dirname, 'task.json'));
 //let docker = new dockerCLI.Docker()
 
@@ -144,12 +145,7 @@ export class clitask {
 
         //gather up all environment variables.
         const secretPrefixes = ["BAKE_", "ENDPOINT_", "INPUT_", "SECRET_", "SYSTEM_ACCESSTOKEN", "VSMARKETPLACETOKEN"]
-        let bakeVars: string = ""
-        for (const envvar in process.env) {
-            const upperVar = envvar.toUpperCase()
-            if (!secretPrefixes.some(prefix => upperVar.startsWith(prefix)))
-                bakeVars += envvar + ": '" + process.env[envvar] + "'\n"
-        }
+        const bakeVars: string = formatBakeVariables(process.env, secretPrefixes)
 
         const bakeVarFile = path.join(tl.getVariable('Agent.TempDirectory') || tl.getVariable('system.DefaultWorkingDirectory') || 'c:/temp/', 'bake.vars')
         fs.writeFileSync(bakeVarFile, bakeVars)
