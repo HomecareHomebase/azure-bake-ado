@@ -7,6 +7,7 @@ import ttm = require('azure-pipelines-task-lib/mock-test')
 import ma = require('azure-pipelines-task-lib/mock-answer');
 import tmrm = require('azure-pipelines-task-lib/mock-run');
 import path = require('path');
+import { formatBakeVariables } from '../tasks/serve/bake-vars';
 
 mc.describe('Mix Task', function () {
   ch.it('Task runs successfully', (done: mc.MochaDone) => {
@@ -26,5 +27,12 @@ mc.describe('Serve Task', function () {
     tr.run()
 
     done()
+  });
+});
+
+mc.describe('Serve Task variables file', function () {
+  ch.it('writes each value as a quoted string an apostrophe cannot end early', () => {
+    const text = formatBakeVariables({ MESSAGE: "Show the agency's terms", MULTILINE: "a\n---\nb", BAKE_AUTH_SERVICE_KEY: "secret" }, ["BAKE_"]);
+    assert.strictEqual(text, '"MESSAGE": "Show the agency\'s terms"\n"MULTILINE": "a\\n---\\nb"\n');
   });
 });
